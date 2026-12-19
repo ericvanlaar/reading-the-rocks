@@ -1,0 +1,172 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reading the Rocks · Three map experiments</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f4eb;color:#203833;font:17px/1.5 Arial,sans-serif;margin:0}main{max-width:960px;margin:auto;padding:3vw}header{display:flex;justify-content:space-between;text-transform:uppercase;letter-spacing:2px;font:bold 12px Arial;padding:14px 0;border-bottom:1px solid #ae9b72}h1{font:normal clamp(27px,4vw,40px) Georgia;margin:22px 0 12px}p{margin:10px 0}nav,.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}nav{margin:22px 0 12px}button{cursor:pointer;font:bold 15px Arial;background:white;border:1px solid #859a91;border-radius:5px;color:#25463a;padding:10px 14px}button[aria-pressed=true]{background:#25463a;color:white}button:hover{border-color:#ad3c20}input{accent-color:#a13520;width:clamp(135px,29vw,350px)}section{background:white;border:1px solid #dfdace;padding:18px 3%;border-radius:5px}svg{margin:auto}aside{font:19px/1.45 Georgia;color:#294c41;border-left:4px solid #b77b3b;padding:8px 16px;background:#faf7ee;margin:12px 0}strong{color:#95321d}small{display:block;color:#40564d;font-size:14px;margin:12px 0}.row{margin:12px 0}output{font-weight:bold;color:#96351f}label{font-weight:bold}footer{font-size:14px;margin-top:22px}#side{display:flex;align-items:center;flex-wrap:wrap;gap:12px}#side>div{flex:1;min-width:200px} @media(max-width:560px){main{padding:10px}header{font-size:10px}button{font-size:14px;padding:9px}section{padding:12px}body{font-size:16px}aside{font-size:17px}nav{gap:4px}}
+</style>
+<main><header><span>Reading the Rocks of Pennsylvania</span><span>Chapter 6</span></header>
+<nav aria-label="Experiments"><button onclick="openLab(0)">6.2 · Marble</button><button onclick="openLab(1)">6.3B · Walk</button><button onclick="openLab(2)">6.3C · Valley</button></nav>
+<section><h1 id="title"></h1><p id="lead"></p><div id="controls"></div><div id="drawing"></div><div id="side"></div><aside id="answer" aria-live="polite"></aside><small id="tip"></small></section>
+<footer>These are simplified teaching models. The angle in the side view is the true dip only when the section runs perpendicular to strike.</footer></main>
+<script>
+const ink='#243934',rust='#a13520',blue='#135f85',gold='#efbb58',light='#fae5a8',rock='#99b6ac',sage='#466647',dark='#53746e',white='#fff',tan='#ebdcc3',rad=Math.PI/180
+let s=''
+function start(w,h){
+ s=`<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" style="display:block;max-width:100%;height:auto"><defs>
+ <pattern id="grain" width="14" height="11" patternUnits="userSpaceOnUse"><circle cx="3" cy="2" r=".85" fill="#854f23"/><circle cx="10" cy="7" r=".6" fill="#854f23"/></pattern>
+ <pattern id="lines" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 7L7 0" stroke="#324a44" stroke-width=".6"/></pattern>
+ </defs><g stroke-linejoin="round" stroke-linecap="round">`
+}
+function finish(){return s+'</g></svg>'}
+function poly(p,f,st=ink,w=1,texture=''){if(p.length<3)return;s+='<polygon points="'+p.join(' ')+'" fill="'+f+'" stroke="'+st+'" stroke-width="'+w+'"/>';if(texture)poly(p,'url(#'+texture+')','none')}
+function line(p,c=ink,w=1.4,d=''){s+='<polyline points="'+p.join(' ')+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+d+'"/>'}
+function arrow(a,b,c=ink,w=2,twice=false){
+ line([a,b],c,w);let t=Math.atan2(b[1]-a[1],b[0]-a[0]);poly([b,...[-.42,.42].map(z=>[b[0]-Math.cos(t+z)*w*3.7,b[1]-Math.sin(t+z)*w*3.7])],c,c)
+ if(twice)arrow(b,a,c,w)
+}
+function txt(x,y,t,c=ink,z=16,a='middle',halo=false){
+ s+=`<text x="${x}" y="${y}" font-family="Arial, sans-serif" font-size="${z}" text-anchor="${a}" font-weight="bold" fill="${c}" ${halo?'stroke="white" stroke-width="5" paint-order="stroke"':''}>${t}</text>`
+}
+function dot([x,y],r,f,c=ink){s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${c}" stroke-width="1.6"/>`}
+function clip(p,F){
+ let q=[];p.forEach((a,i)=>{let b=p[(i+1)%p.length],u=F(...a),v=F(...b);if(u>=0)q.push(a);if((u>=0)!=(v>=0))q.push(a.map((t,k)=>t+(b[k]-t)*u/(u-v)))})
+ return q
+}
+function tilt(deg=35,progress=.7,west=false){
+ start(780,330)
+ let sign=west?-1:1,dy=250*Math.sin(deg*rad),dx=250*Math.cos(deg*rad)
+ function p(x,y,z=0){return [204+(x-.5)*dx*sign+(y-.5)*138*sign,156+(x-.5)*dy-(y-.5)*92+z]}
+ let a=p(0,0),b=p(1,0),c=p(1,1),d=p(0,1)
+ poly([b,c,p(1,1,17),p(1,0,17)],'#b48a50',ink,1,'lines')
+ poly([a,b,p(1,0,17),p(0,0,17)],'#cc9958',ink,1,'lines')
+ poly([a,b,c,d],light,ink,1.5,'grain')
+ line([p(.42,0),p(.42,1)],blue,5)
+ arrow(p(.42,.51),p(.98,.51),rust,4)
+ dot(p(.42+.54*progress,.51,-6),8,'#d24526',white)
+ txt(...p(.42,1,-10),'N',blue,17);txt(...p(.42,0,38),'S',blue,17)
+ txt(...p(.42,.78,-8),'Level',blue,18,'middle',true)
+ txt(...p(.81,.5,26),'Downhill',rust,17,'middle',true)
+ let ax=485,ay=94,sz=190
+ txt(586,27,'From the side',ink,18)
+ let P=(x,y)=>[ax+x*sign+(west?sz:0),ay+y]
+ line([P(0,0),P(sz,0)],ink,1.6,'6 5')
+ let q=deg*rad;let u=P(sz*Math.cos(q),sz*Math.sin(q))
+ let xx=P(0,0)
+ let delta=[-sign*15*Math.sin(q),15*Math.cos(q)]
+ poly([xx,u,[u[0]+delta[0],u[1]+delta[1]],[xx[0]+delta[0],xx[1]+delta[1]]],light,ink,1,'grain')
+ line([xx,u],rust,3)
+ line(Array.from({length:41},(_,i)=>P(60*Math.cos(i*q/40),60*Math.sin(i*q/40))),rust,2)
+ txt(...P(94*Math.cos(q/2),94*Math.sin(q/2)+6),deg+'°',rust,22,'middle',true)
+ txt(580,78,'Horizontal',ink,16)
+ txt(454,99,'W',ink,17);txt(706,99,'E',ink,17)
+ txt(200,319,'Tilted rock surface',ink,18)
+ return finish()
+}
+function width(deg=15,mode=0){
+ start(820,292)
+ let r=deg*rad,L=30/Math.sin(r),a=20,b=a+L,sc=3.6
+ let y=mode==1?188:114,v=mode==1?0:72,h=mode==1?135:76
+ function p(x,z=0){return [58+x*sc,y+z*sc]}
+ let rect=[[0,0],[174,0],[174,42],[0,42]]
+ let f=(x,z)=>(x-a)*Math.sin(r)-z*Math.cos(r)
+ let q=clip(clip(rect,f),(x,z)=>30-f(x,z))
+ function top(x,l){return [58+x*sc+l*v,y-l*h]}
+ if(mode!=1){
+ poly([p(174),top(174,1),[top(174,1)[0],y-h+42*sc],p(174,42)],dark,ink,1,'lines')
+ let edge=q.filter(q=>Math.abs(q[0]-174)<1e-5)
+ if(edge.length>=2){let [[,a1],[,a2]]=edge;let e=p(174,a1),g=p(174,a2);poly([e,g,[g[0]+v,g[1]-h],[e[0]+v,e[1]-h]],'#ca9539',ink,1,'grain')}
+ poly(rect.map(t=>p(...t)),rock,ink,1.4,'lines')
+ poly(q.map(t=>p(...t)),gold,ink,1.4,'grain')
+ let u=(30*Math.cos(r)+7)
+ let from=p(a+u/Math.tan(r),u),to=p(a+u/Math.tan(r)+30*Math.sin(r),u-30*Math.cos(r))
+ arrow(from,to,ink,2.6,true);txt((from[0]+to[0])/2,(from[1]+to[1])/2+6,'30 m',ink,18,'middle',true)
+ txt(363,243,deg+'° dip',ink,19,'middle',true)
+ line([p(a),p(a+Math.min(44,36/Math.tan(r)),Math.min(44*Math.tan(r),36))],rust,2.5)
+ line(Array.from({length:36},(_,i)=>p(a+13*Math.cos(r*i/35),13*Math.sin(r*i/35))),rust,2)
+ }
+ if(mode!=2){
+ for(let [u,w,c] of [[0,a,'#c2d4bf'],[a,b,light],[b,174,'#c2d4bf']])poly([p(u),p(w),top(w,1),top(u,1)],c,ink,1,c==light?'grain':'')
+ let l=top(a,.54),t=top(b,.54)
+ line([top(1,.54),top(173,.54)],ink,1.7,'5 6')
+ line([l,t],rust,5);dot(l,5,white,rust);dot(t,5,white,rust)
+ for(let g of [a,b])line([top(g,1),[top(g,1)[0],27]],rust,1)
+ let left=top(a,1)[0],right=top(b,1)[0];arrow([left,24],[right,24],rust,1.7,true)
+ txt(right+12,29,Math.round(L)+' m on foot',rust,18,'start')
+ if(mode==1)txt(370,239,'Map view · looking straight down',ink,19)
+ }
+ return finish()
+}
+function valley(d=0,view=0){
+ start(640,320)
+ // x downstream, y across, z elevation, plane z = -0.2 d x
+ let off=view===1?0:0.56,pr=view===1?1:0.625,ht=view===1?0:0.7
+ let P=([x,y,z])=>[320+x*view+(.72*x+y)*(1-view),(165-y)*view+(171+.19*x-.18*y-.88*z)*(1-view)]
+ let Z=(x,y)=>-.20*x+.48*Math.abs(y)
+ let F=(x,y,z)=>d==99?x:z+.20*d*x
+ function facet(q,c1,c2,texture=''){
+ poly(q.map(P),c1,ink,1,texture)
+ let ct=clip(q,F)
+ poly(ct.map(P),c2,ink,.8,texture)
+ if(texture){let seg=ct.filter(a=>Math.abs(F(...a))<.00001);if(seg.length>=2)line(seg.map(P),rust,2.5)}
+ }
+ if(view!=1){
+ let side=[[-244,-125,108.8],[244,-125,11.2],[244,-125,-76],[-244,-125,-76]]
+ facet(side,'#a17f58','#72958d','lines')
+ for(let j of [-125,0])facet([[244,j,Z(244,j)],[244,j+125,Z(244,j+125)],[244,j+125,-76],[244,j,-76]],'#b99668','#91ada4','lines')
+ }
+ for(let j of [-125,0]){
+ let q=[[-244,j],[244,j],[244,j+125],[-244,j+125]].map(([x,y])=>[x,y,Z(x,y)])
+ facet(q,j==0?'#f0d08e':'#dfb775',j==0?'#bed3bf':'#95b5a7')
+ let seg=clip(q,F).filter(a=>Math.abs(F(...a))<.00001)
+ if(seg.length>=2){line(seg.map(P),white,7);line(seg.map(P),rust,4)}
+ }
+ for(let k=-200;k<=200;k+=50){
+ let t=Math.min(125,(244-k)/2.4)
+ let v=[-t,0,t].map(y=>P([k+Math.abs(y)*2.4,y,.2*-k]))
+ if(k!=0)line(v,'#64604e',.84,'4 4')
+ }
+ let creek=x=>P([x,0,Z(x,0)])
+ line([creek(-244),creek(244)],white,9);line([creek(-244),creek(244)],blue,5)
+ for(let i of [-175,95])arrow(creek(i),creek(i+43),blue,4)
+ dot(creek(0),5.2,white,rust)
+ txt(120,creek(-200)[1]-14,'Upstream',blue,16,'middle',true);txt(493,creek(170)[1]-13,'Downstream',blue,16,'middle',true)
+ return finish()
+}
+const el=id=>document.getElementById(id)
+let tab=0,angle=35,walk=15,dir=false,mode=0,val=0,cam=0,run=0
+const vals=[0,-1,.5,2,99],cases=['Level','Dips upstream','Gentle downstream','Steep downstream','Vertical']
+function slider(name,a,b,v,action){return '<div class="row"><label for="range">'+name+'</label><input id="range" type="range" min="'+a+'" max="'+b+'" value="'+v+'" oninput="'+action+';draw()"><output id="value"></output></div>'}
+function buttons(names,action,sel){return '<div class="row">'+names.map((n,i)=>'<button aria-pressed="'+(i==sel)+'" onclick="'+action+'='+i+';active(this);draw()">'+n+'</button>').join('')+'</div>'}
+function active(b){for(let n of b.parentNode.children)n.setAttribute('aria-pressed',String(n==b))}
+function openLab(i){
+ tab=i;run++;active(document.querySelectorAll('nav button')[i])
+ el('title').textContent=['Which way would a marble roll?','How wide is the gold band?','Which way does the V point?'][i]
+ el('lead').textContent=['The blue line stays level across the tilted slab. Release the marble. Then reverse the slope and watch the map symbol.','The gold bed is 30 m thick. Change its tilt and follow the two white dots where the path enters and leaves the bed.','The blue stream flows to the right. The red line marks where the two rocks meet. Start with a level contact and slide the viewpoint overhead.'][i]
+ el('controls').innerHTML=[slider('Dip angle',15,50,angle,'angle=+this.value')+buttons(['East dip','West dip'],'dir',+dir)+'<button onclick="roll()">Release marble</button>',slider('Dip angle',15,85,walk,'walk=+this.value')+buttons(['Whole block','Map only','Side only'],'mode',mode),buttons(cases,'val',val)+slider('Viewpoint',0,100,cam*100,'cam=this.value/100')][i]
+ draw()
+}
+function roll(){let n=++run,a=performance.now();function step(t){if(n!==run)return;let z=Math.min(1,Math.max(0,t-a)/1300);el('drawing').innerHTML=tilt(angle,z*z,dir);if(z<1)requestAnimationFrame(step)}requestAnimationFrame(step)}
+function draw(){
+ run++
+ let v=el('value'),side=el('side'),ans=el('answer'),drawn=el('drawing'),tip=el('tip')
+ side.innerHTML=''
+ if(tab==0){
+ v.textContent=angle+'°';drawn.innerHTML=tilt(angle,0,dir)
+ start(320,112);line([[160,21],[160,94]],blue,4);txt(160,16,'N',blue);txt(160,111,'S',blue);let a=dir?-1:1;line([[160,57],[160+26*a,57]],rust,4);txt(160+46*a,63,angle,rust,19);txt(50,62,'W');txt(270,62,'E')
+ side.innerHTML='<div>'+finish()+'</div><div><b>On the map</b><br>The long bar follows strike. The short tick points downhill. The number gives the angle below horizontal.</div>'
+ ans.textContent='The bed strikes north–south and dips '+angle+'° '+(dir?'west':'east')+'. The marble moves at right angles to the level line.'
+ tip.textContent='Try reversing the slope without changing the angle. Which part of the symbol flips? The marble illustrates direction. Its speed is illustrative.'
+ }else if(tab==1){
+ v.textContent=walk+'°';drawn.innerHTML=width(walk,mode)
+ ans.innerHTML='You cross <strong>'+ (30/Math.sin(walk*rad)).toFixed(1)+' m</strong> of gold rock on level ground. The shortest distance between its two faces is still <strong>30 m</strong>.'
+ tip.textContent='Compare 15° with 70°. Switch to Map only to see the stripe a mapper would draw. This path runs perpendicular to strike. Width equals thickness divided by the sine of dip.'
+ }else{
+ v.textContent=cam==0?'Block':cam==1?'Map':Math.round(cam*100)+'% overhead';let d=vals[val]
+ drawn.innerHTML=valley(d,cam)
+ start(350,120);if(d==99)line([[175,4],[175,116]],rust,4);else line([[40,60-27*d],[310,60+27*d]],rust,4)
+ arrow([40,33],[310,87],blue,3);dot([175,60],5,white,rust)
+ side.innerHTML='<div>'+finish()+'</div><div><b>Side view along the stream</b><br>Compare the slope of the red contact with the blue stream. The dot is their crossing.</div>'
+ ans.textContent=['The V points upstream. The two banks are higher than the channel, so the upper layer survives farther downstream.','The V points upstream. Here the bed rises as you go downstream.','The V still points upstream. Both lines go downhill, but the stream falls faster.','The V points downstream. The bed falls faster than the stream.','The contact cuts straight across the valley. There is no V.'][val]
+ tip.textContent='Compare the two downstream dips from overhead. Dashed contours connect points of equal elevation. This model uses a straight valley and a planar boundary.'
+ }}
+openLab(0)
+</script></html>
